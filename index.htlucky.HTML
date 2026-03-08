@@ -1,0 +1,2000 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LUCKY CHITS – Chit Master</title>
+    <style>
+      :root {
+        --purple: #673ab7;
+        --orange: #ff6d00;
+        --green: #2e7d32;
+        --bg: #f5f5f5;
+        --card: #ffffff;
+        --text-main: #111827;
+        --text-muted: #6b7280;
+        --border: #e5e7eb;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+        background: var(--bg);
+        color: var(--text-main);
+        font-size: 15px;
+        line-height: 1.5;
+      }
+
+      .app-shell {
+        max-width: 480px;
+        margin: 0 auto;
+        min-height: 100vh;
+        background: #ffffff;
+        display: flex;
+        flex-direction: column;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      }
+
+      /* Top app bar */
+      .top-bar {
+        background: var(--purple);
+        color: #fff;
+        padding: 10px 14px 8px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .top-bar-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 17px;
+        font-weight: 600;
+      }
+
+      .top-bar-sub {
+        background: var(--orange);
+        color: #fff;
+        padding: 6px 14px;
+        font-size: 13px;
+        font-weight: 500;
+      }
+
+      .menu-btn {
+        border: none;
+        background: transparent;
+        color: inherit;
+        font-size: 22px;
+        cursor: pointer;
+      }
+
+      .content {
+        flex: 1;
+        padding: 12px 14px 70px;
+        background: #f4f4f5;
+        overflow-y: auto;
+      }
+
+      h2.section-title {
+        margin: 6px 4px 10px;
+        font-size: 16px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+
+      /* Chit cards */
+      .chit-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .chit-card {
+        background: var(--card);
+        border-radius: 18px;
+        padding: 10px 12px 12px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+        border: 1px solid #e5e7eb;
+      }
+
+      .chit-title {
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        margin-bottom: 4px;
+      }
+
+      .chit-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        margin: 2px 0;
+      }
+
+      .chit-label {
+        font-weight: 600;
+      }
+
+      .role-admin {
+        color: #c62828;
+        font-weight: 700;
+      }
+
+      .manage-btn {
+        margin-top: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 7px 14px;
+        border-radius: 999px;
+        border: none;
+        background: var(--green);
+        color: #fff;
+        font-size: 13px;
+        cursor: pointer;
+      }
+
+      /* Create chit form */
+      .card {
+        background: #ffffff;
+        border-radius: 18px;
+        padding: 12px 14px 16px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+        border: 1px solid #e5e7eb;
+        margin-bottom: 14px;
+      }
+
+      label {
+        display: block;
+        font-size: 14px;
+        margin-bottom: 4px;
+      }
+
+      input,
+      select {
+        width: 100%;
+        padding: 8px 10px;
+        font-size: 14px;
+        border-radius: 8px;
+        border: 1px solid #d1d5db;
+        margin-bottom: 8px;
+      }
+
+      /* Slightly larger text only inside Create chit form */
+      #screen-create label {
+        font-size: 15px;
+      }
+
+      #screen-create input,
+      #screen-create select {
+        font-size: 15px;
+      }
+
+      input:focus,
+      select:focus {
+        outline: none;
+        border-color: var(--purple);
+      }
+
+      .primary-btn {
+        width: 100%;
+        padding: 9px;
+        border-radius: 999px;
+        border: none;
+        background: var(--green);
+        color: #fff;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        margin-top: 4px;
+      }
+
+      .hint {
+        font-size: 12px;
+        color: var(--text-muted);
+        margin-top: 2px;
+      }
+
+      /* Drawer */
+      .drawer-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.45);
+        display: none;
+      }
+
+      .drawer {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 260px;
+        max-width: 80%;
+        height: 100%;
+        background: #ffffff;
+        box-shadow: 2px 0 10px rgba(15, 23, 42, 0.35);
+        transform: translateX(-100%);
+        transition: transform 0.2s ease-out;
+        display: flex;
+        flex-direction: column;
+        border-radius: 0 18px 18px 0;
+        overflow: hidden;
+      }
+
+      .drawer.open {
+        transform: translateX(0);
+      }
+
+      .drawer-header {
+        padding: 18px 16px 10px;
+        background: linear-gradient(135deg, #4ade80, #22c55e);
+        color: #064e3b;
+      }
+
+      .drawer-header-title {
+        font-size: 18px;
+        font-weight: 700;
+        margin-bottom: 2px;
+      }
+
+      .drawer-header-sub {
+        font-size: 13px;
+      }
+
+      .drawer-menu {
+        padding: 10px 0;
+      }
+
+      .drawer-item {
+        padding: 9px 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 15px;
+        font-weight: 500;
+        color: #374151;
+        cursor: pointer;
+        transition: background 0.15s ease, color 0.15s ease;
+      }
+
+      .drawer-item:hover {
+        background: #f3f4ff;
+        color: #4f46e5;
+      }
+
+      .drawer-item.active {
+        background: #e0e7ff;
+        color: #3730a3;
+        font-weight: 700;
+      }
+
+      /* Bottom nav */
+      .bottom-nav {
+        position: fixed;
+        left: 50%;
+        bottom: 0;
+        transform: translateX(-50%);
+        width: 100%;
+        max-width: 480px;
+        background: #ffffff;
+        border-top: 1px solid #e5e7eb;
+        display: flex;
+        justify-content: space-around;
+        padding: 4px 0 6px;
+        border-radius: 16px 16px 0 0;
+        box-shadow: 0 -4px 12px rgba(15, 23, 42, 0.18);
+      }
+
+      .bottom-btn {
+        flex: 1;
+        text-align: center;
+        font-size: 11px;
+        color: var(--text-muted);
+        cursor: pointer;
+      }
+
+      .bottom-btn span {
+        display: block;
+        font-size: 18px;
+      }
+
+      .bottom-btn.active {
+        color: var(--green);
+        font-weight: 600;
+      }
+
+      /* Screens */
+      .screen {
+        display: none;
+      }
+
+      .screen.active {
+        display: block;
+      }
+
+      .deleted-badge {
+        font-size: 11px;
+        color: #9f1239;
+      }
+
+      .small-btn {
+        padding: 5px 9px;
+        border-radius: 999px;
+        border: 1px solid #d1d5db;
+        background: #fff;
+        font-size: 11px;
+        cursor: pointer;
+        margin-right: 4px;
+      }
+
+      /* Notes table */
+      .note-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 8px;
+        font-size: 13px;
+      }
+
+      .note-table th,
+      .note-table td {
+        border: 1px solid #e5e7eb;
+        padding: 6px 8px;
+        text-align: left;
+      }
+
+      .note-table th {
+        background: #f3f4f6;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: #6b7280;
+      }
+
+      .note-table tfoot td {
+        font-weight: 600;
+      }
+
+      /* Manage modal */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        display: none;
+        background: rgba(0, 0, 0, 0.45);
+        justify-content: flex-end;
+      }
+
+      .modal {
+        background: #ffffff;
+        width: 100%;
+        max-width: 480px;
+        border-radius: 14px 14px 0 0;
+        padding: 10px 14px 14px;
+        box-shadow: 0 -2px 8px rgba(15, 23, 42, 0.25);
+      }
+
+      .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 6px;
+      }
+
+      .modal-title {
+        font-size: 15px;
+        font-weight: 600;
+      }
+
+      .close-btn {
+        border: none;
+        background: transparent;
+        font-size: 18px;
+        cursor: pointer;
+      }
+
+      .danger-btn {
+        width: 100%;
+        padding: 7px;
+        border-radius: 999px;
+        border: none;
+        margin-top: 4px;
+        background: #dc2626;
+        color: #fff;
+        font-size: 13px;
+        cursor: pointer;
+      }
+
+      .support-line {
+        font-size: 15px;
+        margin-bottom: 4px;
+        font-weight: 600;
+      }
+
+      /* Announcement marquee */
+      .announce-bar {
+        background: linear-gradient(90deg, #f97316, #ec4899);
+        color: #f9fafb;
+        padding: 4px 0;
+        border-radius: 0 0 12px 12px;
+        font-size: 13px;
+        font-weight: 600;
+        overflow: hidden;
+        white-space: nowrap;
+      }
+
+      .announce-inner {
+        display: inline-block;
+        padding-left: 100%;
+        animation: marquee 18s linear infinite;
+      }
+
+      @keyframes marquee {
+        0% {
+          transform: translateX(0);
+        }
+        100% {
+          transform: translateX(-100%);
+        }
+      }
+
+      /* Calculator grid */
+      .calc-shell {
+        max-width: 260px;
+        margin: 0 auto;
+      }
+
+      .calc-display {
+        background: #0b1f3b; /* dark blue */
+        color: #f9fafb;
+        border-radius: 10px;
+        padding: 16px 18px;
+        text-align: right;
+        font-size: 32px;
+        font-weight: 700;
+        margin-bottom: 8px;
+        letter-spacing: 0.06em;
+      }
+
+      .calc-subdisplay {
+        font-size: 14px;
+        color: #1f2937; /* dark readable */
+        font-weight: 600;
+        margin-bottom: 2px;
+        min-height: 16px;
+        text-align: right;
+      }
+
+      .calc-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 6px;
+      }
+
+      .calc-btn {
+        border: none;
+        border-radius: 10px;
+        padding: 10px 0;
+        font-size: 16px;
+        background: #111827;
+        color: #e5e7eb;
+        cursor: pointer;
+        transition: background 0.1s ease, transform 0.05s ease;
+      }
+
+      .calc-btn:hover {
+        background: #1f2933;
+      }
+
+      .calc-btn:active {
+        transform: translateY(1px);
+      }
+
+      .calc-btn.op {
+        background: #27272a;
+      }
+
+      .calc-btn.equal {
+        background: #22c55e;
+        color: #022c22;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header>
+        <div class="top-bar">
+          <button class="menu-btn" id="menuBtn">&#9776;</button>
+          <div class="top-bar-title">
+            <span>Home</span>
+          </div>
+          <div style="width: 24px"></div>
+        </div>
+        <div class="top-bar-sub">LUCKY CHITS – CEO Kishore R</div>
+        <div class="announce-bar">
+          <div class="announce-inner" id="announceText">
+            WELCOME TO LUCKY CHITS
+          </div>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- HOME -->
+        <section id="screen-home" class="screen active">
+          <h2 class="section-title">LUCKY CHITS</h2>
+          <div id="homeList" class="chit-list"></div>
+        </section>
+
+        <!-- CREATE CHIT -->
+        <section id="screen-create" class="screen">
+          <h2 class="section-title">Create chit</h2>
+          <div class="card">
+            <form id="createForm">
+              <label for="chitName">Chit name</label>
+              <input
+                id="chitName"
+                type="text"
+                placeholder="Ex: Lucky 1 Lakh chit"
+                required
+              />
+
+              <label for="adminName">Finance / admin name</label>
+              <input
+                id="adminName"
+                type="text"
+                placeholder="Your name"
+                required
+              />
+
+              <label for="totalAmount">Total chit amount (₹)</label>
+              <input
+                id="totalAmount"
+                type="number"
+                min="0"
+                step="500"
+                required
+              />
+
+              <label for="frequency">Chit frequency</label>
+              <select id="frequency">
+                <option value="MONTHLY">MONTHLY</option>
+                <option value="WEEKLY">WEEKLY</option>
+              </select>
+
+              <label for="intervals">How many intervals?</label>
+              <input
+                id="intervals"
+                type="number"
+                min="1"
+                step="1"
+                required
+              />
+
+              <label for="startDate">Start date</label>
+              <input id="startDate" type="date" />
+
+              <label for="endDate">End date</label>
+              <input id="endDate" type="date" />
+
+              <label for="firstChitDate">First chit date</label>
+              <input id="firstChitDate" type="date" />
+
+              <label for="commission">Commission amount per chit (₹)</label>
+              <input
+                id="commission"
+                type="number"
+                min="0"
+                step="100"
+              />
+
+              <button type="submit" class="primary-btn">
+                Step 1: Create chit
+              </button>
+              <p class="hint">
+                After creation you can manage current chit amount and next chit
+                date from the Home screen.
+              </p>
+            </form>
+          </div>
+        </section>
+
+        <!-- DELETED CHITS -->
+        <section id="screen-deleted" class="screen">
+          <h2 class="section-title">Deleted chits</h2>
+          <div id="deletedList" class="chit-list"></div>
+        </section>
+
+        <!-- CUSTOMER SERVICE -->
+        <section id="screen-support" class="screen">
+          <h2 class="section-title">Contact</h2>
+          <div class="card">
+            <p class="support-line">
+              For any enquiry please contact:
+            </p>
+            <p class="support-line">
+              <strong>Mobile / WhatsApp:</strong> +91 70107 96682 / 7010796682
+            </p>
+            <p class="hint">
+              Use this number for joining new chits, next chit date, or payout
+              details.
+            </p>
+          </div>
+        </section>
+
+        <!-- ADMIN PANEL (separate screen) -->
+        <section id="screen-admin" class="screen">
+          <h2 class="section-title">Admin panel</h2>
+          <div class="card">
+            <p class="support-line" style="font-weight: 600">
+              Special access for managing chits
+            </p>
+            <p class="hint">
+              Only admin can <strong>create new chits</strong> and
+              <strong>delete / restore chits</strong> on this device.
+              Please ask the owner for admin login details.
+            </p>
+            <div id="adminAuthArea">
+              <label for="adminIdInput">Admin ID</label>
+              <input
+                id="adminIdInput"
+                type="text"
+                placeholder="Enter admin ID"
+              />
+
+              <label for="adminPasswordInput">Password</label>
+              <input
+                id="adminPasswordInput"
+                type="password"
+                placeholder="Enter password"
+              />
+
+              <button type="button" class="primary-btn" id="adminLoginBtn2">
+                Login as admin
+              </button>
+              <button
+                type="button"
+                class="small-btn"
+                id="adminLogoutBtn2"
+                style="margin-top: 6px; display: none"
+              >
+                Logout
+              </button>
+              <p class="hint" id="adminStatusText" style="margin-top: 6px">
+                Not logged in. Only admin can create and delete chits.
+              </p>
+            </div>
+          </div>
+
+          <div class="card">
+            <p class="support-line" style="font-weight: 600">
+              Home announcement
+            </p>
+            <p class="hint">
+              Message shown as scrolling text on top of the Home screen.
+              Only admin can change this text.
+            </p>
+            <label for="announceInput">Announcement text</label>
+            <input
+              id="announceInput"
+              type="text"
+              placeholder="WELCOME TO LUCKY CHITS"
+            />
+            <button
+              type="button"
+              class="primary-btn"
+              id="announceSaveBtn"
+              style="margin-top: 6px"
+            >
+              Save announcement
+            </button>
+          </div>
+
+          <div class="card">
+            <p class="support-line" style="font-weight: 600">
+              Change admin login
+            </p>
+            <p class="hint">
+              Update the admin ID and password used for this device.
+            </p>
+            <label for="newAdminId">New admin ID</label>
+            <input
+              id="newAdminId"
+              type="text"
+              placeholder="Ex: Lucky@2701"
+            />
+
+            <label for="newAdminPassword">New password</label>
+            <input
+              id="newAdminPassword"
+              type="password"
+              placeholder="Ex: 701079"
+            />
+
+            <button
+              type="button"
+              class="primary-btn"
+              id="adminCredsSaveBtn"
+              style="margin-top: 6px"
+            >
+              Save admin login
+            </button>
+          </div>
+        </section>
+
+        <!-- NOTES (admin only actions) -->
+        <section id="screen-notes" class="screen">
+          <h2 class="section-title">Notes</h2>
+          <div class="card">
+            <p class="support-line">
+              Track who took money, how much and when.
+            </p>
+            <p class="hint">
+              Only admin can add, edit or clear notes. Others can only view
+              them.
+            </p>
+
+            <form id="noteForm">
+              <label for="noteName">Member name</label>
+              <input
+                id="noteName"
+                type="text"
+                placeholder="Person who took the money"
+                required
+              />
+
+              <label for="noteAmount">Amount (₹)</label>
+              <input
+                id="noteAmount"
+                type="number"
+                min="0"
+                step="100"
+                placeholder="How much"
+                required
+              />
+
+              <label for="noteDate">Date</label>
+              <input id="noteDate" type="date" />
+
+              <label for="noteExtra">Extra note</label>
+              <input
+                id="noteExtra"
+                type="text"
+                placeholder="Reason or details (optional)"
+              />
+
+              <button type="submit" class="primary-btn" style="margin-top: 6px">
+                Save note
+              </button>
+              <button
+                type="button"
+                class="small-btn"
+                id="clearNotesBtn"
+                style="margin-top: 6px"
+              >
+                Clear all notes
+              </button>
+            </form>
+
+            <div id="notesArea" style="margin-top: 10px"></div>
+          </div>
+        </section>
+
+        <!-- CHIT FUND CALCULATOR -->
+        <section id="screen-calc" class="screen">
+          <h2 class="section-title">Chit fund calculator</h2>
+          <div class="card">
+            <p class="support-line">
+              Chit fund calculator for quick numbers.
+            </p>
+            <div class="calc-shell" style="margin-bottom: 14px">
+              <div class="calc-subdisplay" id="calcHistory"></div>
+              <div class="calc-display" id="calcDisplay">0</div>
+              <div class="calc-grid">
+                <button class="calc-btn op" data-cmd="percent">%</button>
+                <button class="calc-btn op" data-cmd="ce">CE</button>
+                <button class="calc-btn op" data-cmd="c">C</button>
+                <button class="calc-btn op" data-cmd="back">⌫</button>
+
+                <button class="calc-btn op" data-cmd="inv">1/x</button>
+                <button class="calc-btn op" data-cmd="sqr">x²</button>
+                <button class="calc-btn op" data-cmd="sqrt">√x</button>
+                <button class="calc-btn op" data-cmd="div">÷</button>
+
+                <button class="calc-btn" data-num="7">7</button>
+                <button class="calc-btn" data-num="8">8</button>
+                <button class="calc-btn" data-num="9">9</button>
+                <button class="calc-btn op" data-cmd="mul">×</button>
+
+                <button class="calc-btn" data-num="4">4</button>
+                <button class="calc-btn" data-num="5">5</button>
+                <button class="calc-btn" data-num="6">6</button>
+                <button class="calc-btn op" data-cmd="sub">−</button>
+
+                <button class="calc-btn" data-num="1">1</button>
+                <button class="calc-btn" data-num="2">2</button>
+                <button class="calc-btn" data-num="3">3</button>
+                <button class="calc-btn op" data-cmd="add">+</button>
+
+                <button class="calc-btn" data-cmd="neg">+/−</button>
+                <button class="calc-btn" data-num="0">0</button>
+                <button class="calc-btn" data-num=".">.</button>
+                <button class="calc-btn equal" data-cmd="eq">=</button>
+              </div>
+            </div>
+
+            <p class="hint" style="margin-bottom: 6px">
+              Use helper below to see suggested monthly amount for a chit.
+            </p>
+
+            <form id="chitCalcForm" class="calc-helper-form">
+              <label for="chitTotal">Total chit amount (₹)</label>
+              <input
+                id="chitTotal"
+                type="number"
+                min="0"
+                step="500"
+                placeholder="Ex: 100000"
+                required
+              />
+
+              <label for="chitMonths">Total months</label>
+              <input
+                id="chitMonths"
+                type="number"
+                min="1"
+                step="1"
+                placeholder="Ex: 20"
+                required
+              />
+
+              <label for="chitDiscount">Auction amount (₹) </label>
+              <input
+                id="chitDiscount"
+                type="number"
+                min="0"
+                step="500"
+                placeholder="Ex: 20000"
+              />
+
+              <label for="chitCommission">Commission per month (₹) – optional</label>
+              <input
+                id="chitCommission"
+                type="number"
+                min="0"
+                step="100"
+                placeholder="Ex: 500"
+              />
+
+              <button type="submit" class="primary-btn" style="margin-top: 6px">
+                Calculate chit installment
+              </button>
+            </form>
+
+            <div id="chitCalcResult" style="margin-top: 10px" class="hint">
+              Result will appear here after calculation.
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Bottom navigation -->
+      <nav class="bottom-nav">
+        <div class="bottom-btn active" data-screen="home">
+          <span>🏠</span>
+          Home
+        </div>
+        <div class="bottom-btn" data-screen="create">
+          <span>➕</span>
+          Create
+        </div>
+        <div class="bottom-btn" data-screen="support">
+          <span>👤</span>
+          Service
+        </div>
+      </nav>
+
+      <!-- Drawer -->
+          <div class="drawer-backdrop" id="drawerBackdrop">
+        <div class="drawer" id="drawer">
+          <div class="drawer-header">
+            <div class="drawer-header-title">LUCKY CHITS</div>
+            <div class="drawer-header-sub">User: (7010796682)</div>
+          </div>
+          <div class="drawer-menu">
+            <div class="drawer-item active" data-screen="home">🏠 Home</div>
+            <div class="drawer-item" data-screen="create">➕ Create chit</div>
+            <div class="drawer-item" data-screen="deleted">🗑️ Deleted chits</div>
+            <div class="drawer-item" data-screen="support">
+              📞 Customer service
+            </div>
+            <div class="drawer-item" data-screen="admin">
+              🔐 Admin panel
+            </div>
+            <div class="drawer-item" data-screen="notes">
+              📝 Notes
+            </div>
+            <div class="drawer-item" data-screen="calc">
+              🧮 Chit fund calculator
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Manage chit modal -->
+      <div class="modal-backdrop" id="manageBackdrop">
+        <div class="modal">
+          <div class="modal-header">
+            <div class="modal-title" id="manageTitle">Manage chit</div>
+            <button class="close-btn" id="closeManageBtn">&times;</button>
+          </div>
+          <form id="manageForm">
+            <input type="hidden" id="manageId" />
+
+            <label for="manageCurrentAmount">Current chit amount (₹)</label>
+            <input
+              id="manageCurrentAmount"
+              type="number"
+              min="0"
+              step="100"
+            />
+
+            <label for="manageNumber">Chit number</label>
+            <input id="manageNumber" type="number" min="1" step="1" />
+
+            <label for="manageNextDate">Next chit date</label>
+            <input id="manageNextDate" type="date" />
+
+            <button type="submit" class="primary-btn">Save changes</button>
+
+            <hr style="margin: 10px 0; border: none; border-top: 1px solid #e5e7eb;" />
+
+            <p class="hint" style="margin-bottom: 4px">
+              Add member details for this chit.
+            </p>
+
+            <label for="memberNameInput">Member name</label>
+            <input
+              id="memberNameInput"
+              type="text"
+              placeholder="Member name"
+            />
+
+            <label for="memberContactInput">Contact number</label>
+            <input
+              id="memberContactInput"
+              type="tel"
+              placeholder="Mobile number"
+            />
+
+            <label for="memberAmountInput">Chit taken amount (₹)</label>
+            <input
+              id="memberAmountInput"
+              type="number"
+              min="0"
+              step="100"
+              placeholder="Amount taken"
+            />
+
+            <label for="memberMonthInput">Chit month / number</label>
+            <input
+              id="memberMonthInput"
+              type="number"
+              min="1"
+              step="1"
+              placeholder="Ex: 1, 2, 3..."
+            />
+
+            <button
+              type="button"
+              class="primary-btn"
+              id="addMemberBtn"
+              style="margin-top: 6px"
+            >
+              Add member
+            </button>
+
+            <div id="memberList" style="margin-top: 8px"></div>
+          </form>
+          <button class="danger-btn" id="deleteChitBtn">
+            Move chit to deleted
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const STORAGE_KEY = "lucky_chits_master_v1";
+
+      const homeList = document.getElementById("homeList");
+      const deletedList = document.getElementById("deletedList");
+      const screens = {
+        home: document.getElementById("screen-home"),
+        create: document.getElementById("screen-create"),
+        deleted: document.getElementById("screen-deleted"),
+        support: document.getElementById("screen-support"),
+        admin: document.getElementById("screen-admin"),
+        notes: document.getElementById("screen-notes"),
+        calc: document.getElementById("screen-calc"),
+      };
+
+      const bottomButtons = document.querySelectorAll(".bottom-btn");
+      const menuBtn = document.getElementById("menuBtn");
+      const drawerBackdrop = document.getElementById("drawerBackdrop");
+      const drawer = document.getElementById("drawer");
+      const drawerItems = drawer.querySelectorAll(".drawer-item");
+
+      const manageBackdrop = document.getElementById("manageBackdrop");
+      const closeManageBtn = document.getElementById("closeManageBtn");
+      const manageForm = document.getElementById("manageForm");
+      const manageIdInput = document.getElementById("manageId");
+      const manageTitle = document.getElementById("manageTitle");
+      const manageCurrentAmount = document.getElementById(
+        "manageCurrentAmount"
+      );
+      const manageNumber = document.getElementById("manageNumber");
+      const manageNextDate = document.getElementById("manageNextDate");
+      const deleteChitBtn = document.getElementById("deleteChitBtn");
+      const addMemberBtn = document.getElementById("addMemberBtn");
+      const memberList = document.getElementById("memberList");
+
+      const createForm = document.getElementById("createForm");
+      const noteForm = document.getElementById("noteForm");
+      const notesArea = document.getElementById("notesArea");
+      const clearNotesBtn = document.getElementById("clearNotesBtn");
+      const calcDisplay = document.getElementById("calcDisplay");
+      const calcHistory = document.getElementById("calcHistory");
+      const chitCalcForm = document.getElementById("chitCalcForm");
+      const chitCalcResult = document.getElementById("chitCalcResult");
+      const announceTextEl = document.getElementById("announceText");
+      const announceInput = document.getElementById("announceInput");
+      const announceSaveBtn = document.getElementById("announceSaveBtn");
+      const adminCredsSaveBtn = document.getElementById("adminCredsSaveBtn");
+
+      let isAdmin = false;
+
+      let state = {
+        chits: [],
+        deleted: [],
+        notes: [],
+        announcement: "WELCOME TO LUCKY CHITS",
+        adminId: "Lucky@2701",
+        adminPassword: "701079",
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            state = {
+              chits: [
+                {
+                  id: "sample-1lakh",
+                  name: "LUCKY CHITS 1 Lakh",
+                  adminName: "ADMIN",
+                  totalAmount: 100000,
+                  currentAmount: 3650,
+                  chitNumber: 2,
+                  totalIntervals: 20,
+                  frequency: "MONTHLY",
+                  startDate: "",
+                  endDate: "",
+                  firstChitDate: "",
+                  commission: 0,
+                  role: "ADMIN",
+                  nextChitDate: "2026-03-15",
+                  members: [],
+                },
+                {
+                  id: "sample-2lakh",
+                  name: "LUCKY CHITS 2 Lakh",
+                  adminName: "ADMIN",
+                  totalAmount: 200000,
+                  currentAmount: 10500,
+                  chitNumber: 1,
+                  totalIntervals: 20,
+                  frequency: "MONTHLY",
+                  startDate: "",
+                  endDate: "",
+                  firstChitDate: "",
+                  commission: 0,
+                  role: "ADMIN",
+                  nextChitDate: "2026-03-10",
+                  members: [],
+                },
+              ],
+              deleted: [],
+              notes: [],
+              announcement: "WELCOME TO LUCKY CHITS",
+              adminId: "Lucky@2701",
+              adminPassword: "701079",
+            };
+            saveState();
+            return;
+          }
+          const parsed = JSON.parse(raw);
+          if (
+            parsed &&
+            Array.isArray(parsed.chits) &&
+            Array.isArray(parsed.deleted)
+          ) {
+            state = {
+              chits: parsed.chits.map((c) => ({
+                ...c,
+                members: Array.isArray(c.members) ? c.members : [],
+              })),
+              deleted: parsed.deleted,
+              notes: Array.isArray(parsed.notes) ? parsed.notes : [],
+              announcement:
+                typeof parsed.announcement === "string"
+                  ? parsed.announcement
+                  : "WELCOME TO LUCKY CHITS",
+              adminId:
+                typeof parsed.adminId === "string"
+                  ? parsed.adminId
+                  : "Lucky@2701",
+              adminPassword:
+                typeof parsed.adminPassword === "string"
+                  ? parsed.adminPassword
+                  : "701079",
+            };
+          } else {
+            state = {
+              chits: [],
+              deleted: [],
+              notes: [],
+              announcement: "WELCOME TO LUCKY CHITS",
+              adminId: "Lucky@2701",
+              adminPassword: "701079",
+            };
+          }
+        } catch (e) {
+          console.error(e);
+          state = {
+            chits: [],
+            deleted: [],
+            notes: [],
+            announcement: "WELCOME TO LUCKY CHITS",
+            adminId: "Lucky@2701",
+            adminPassword: "701079",
+          };
+        }
+      }
+
+      function saveState() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        renderAll();
+      }
+
+      function formatMoney(value) {
+        return "₹" + Number(value || 0).toLocaleString("en-IN");
+      }
+
+      function formatDate(dateStr) {
+        if (!dateStr) return "-";
+        const d = new Date(dateStr);
+        if (Number.isNaN(d.getTime())) return dateStr;
+        return d.toLocaleDateString("en-GB", {
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric",
+        });
+      }
+
+      function renderHome() {
+        if (!state.chits.length) {
+          homeList.innerHTML =
+            '<div class="card"><p class="hint">No chits yet. Create your first chit from the Create screen.</p></div>';
+          return;
+        }
+
+        const sorted = [...state.chits].sort(
+          (a, b) => (a.totalAmount || 0) - (b.totalAmount || 0)
+        );
+
+        homeList.innerHTML = sorted
+          .map(
+            (chit) => `
+          <article class="chit-card">
+            <div class="chit-title">${chit.name.toUpperCase()}</div>
+            <div class="chit-row">
+              <span class="chit-label">Total Amount:</span>
+              <span>${formatMoney(chit.totalAmount)}</span>
+            </div>
+            <div class="chit-row">
+              <span class="chit-label">Current Chit Amount:</span>
+              <span>${formatMoney(chit.currentAmount || 0)}</span>
+            </div>
+            <div class="chit-row">
+              <span class="chit-label">Chit Number:</span>
+              <span>${chit.chitNumber || 1}/${chit.totalIntervals || 20}</span>
+            </div>
+            <div class="chit-row">
+              <span class="chit-label">Role:</span>
+              <span class="role-admin">${chit.role || "ADMIN"}</span>
+            </div>
+            <div class="chit-row">
+              <span class="chit-label">Next Chit Date:</span>
+              <span>${formatDate(chit.nextChitDate)}</span>
+            </div>
+            <button class="manage-btn" data-id="${chit.id}">
+              Manage Chit
+            </button>
+          </article>
+        `
+          )
+          .join("");
+
+        homeList.querySelectorAll(".manage-btn").forEach((btn) => {
+          btn.addEventListener("click", () => openManage(btn.dataset.id));
+        });
+      }
+
+      function renderDeleted() {
+        if (!state.deleted.length) {
+          deletedList.innerHTML =
+            '<div class="card"><p class="hint">No deleted chits.</p></div>';
+          return;
+        }
+
+        deletedList.innerHTML = state.deleted
+          .map(
+            (chit) => `
+          <article class="chit-card">
+            <div class="chit-title">${chit.name.toUpperCase()}</div>
+            <div class="chit-row">
+              <span class="chit-label">Total Amount:</span>
+              <span>${formatMoney(chit.totalAmount)}</span>
+            </div>
+            <p class="deleted-badge">Deleted chit</p>
+            <button class="small-btn" data-id="${chit.id}" data-action="restore">
+              Restore
+            </button>
+            <button class="small-btn" data-id="${chit.id}" data-action="remove">
+              Delete forever
+            </button>
+          </article>
+        `
+          )
+          .join("");
+
+        deletedList.querySelectorAll(".small-btn").forEach((btn) => {
+          const id = btn.dataset.id;
+          const action = btn.dataset.action;
+          btn.addEventListener("click", () => {
+            if (!isAdmin) {
+              alert("Only admin can restore or permanently delete chits. Please login in the Contact screen.");
+              return;
+            }
+            if (action === "restore") {
+              const idx = state.deleted.findIndex((c) => c.id === id);
+              if (idx !== -1) {
+                const [restored] = state.deleted.splice(idx, 1);
+                state.chits.push(restored);
+                saveState();
+              }
+            } else if (action === "remove") {
+              const idx = state.deleted.findIndex((c) => c.id === id);
+              if (idx !== -1) {
+                state.deleted.splice(idx, 1);
+                saveState();
+              }
+            }
+          });
+        });
+      }
+
+      function renderNotes() {
+        if (!notesArea) return;
+        const notes = state.notes || [];
+        if (!notes.length) {
+          notesArea.innerHTML =
+            '<p class="hint">No notes yet. Admin can add the first entry.</p>';
+          if (clearNotesBtn) clearNotesBtn.disabled = !isAdmin;
+          return;
+        }
+
+        let total = 0;
+        const rows = notes
+          .map((note, index) => {
+            const amount = Number(note.amount || 0);
+            total += amount;
+            const actionCell = isAdmin
+              ? `<button class="small-btn" data-note-index="${index}">Delete</button>`
+              : '<span class="hint">View only</span>';
+            return `
+              <tr>
+                <td>${index + 1}</td>
+                <td>${note.name || "-"}</td>
+                <td>₹${amount.toLocaleString("en-IN")}</td>
+                <td>${formatDate(note.date)}</td>
+                <td>${note.extra || "-"}</td>
+                <td>${actionCell}</td>
+              </tr>
+            `;
+          })
+          .join("");
+
+        notesArea.innerHTML = `
+          <div style="overflow-x: auto">
+            <table class="note-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Name</th>
+                  <th>Amount</th>
+                  <th>Date</th>
+                  <th>Note</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows}
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="2">Total</td>
+                  <td colspan="4">₹${total.toLocaleString("en-IN")}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        `;
+
+        if (isAdmin) {
+          notesArea.querySelectorAll("[data-note-index]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const idx = Number(btn.getAttribute("data-note-index"));
+              if (Number.isNaN(idx)) return;
+              state.notes.splice(idx, 1);
+              saveState();
+            });
+          });
+        }
+
+        if (clearNotesBtn) {
+          clearNotesBtn.disabled = !isAdmin || !notes.length;
+        }
+      }
+
+      function renderAll() {
+        if (announceTextEl && state.announcement) {
+          announceTextEl.textContent = state.announcement;
+        }
+        renderHome();
+        renderDeleted();
+        renderNotes();
+      }
+
+      let editingMemberIndex = null;
+
+      function renderMembers(chit) {
+        if (!memberList) return;
+        const members = chit && Array.isArray(chit.members) ? chit.members : [];
+        if (!members.length) {
+          memberList.innerHTML =
+            '<p class="hint">No members added for this chit yet.</p>';
+          return;
+        }
+        const rows = members
+          .map(
+            (m, index) => `
+          <tr>
+            <td>${index + 1}</td>
+            <td>${m.name || "-"}</td>
+            <td>${m.contact || "-"}</td>
+            <td>₹${Number(m.amount || 0).toLocaleString("en-IN")}</td>
+            <td>${m.month || "-"}</td>
+            <td>${
+              isAdmin
+                ? `<button class="small-btn" data-member-index="${index}" data-member-action="edit">Edit</button>
+                   <button class="small-btn" data-member-index="${index}" data-member-action="delete">Delete</button>`
+                : ""
+            }</td>
+          </tr>
+        `
+          )
+          .join("");
+        memberList.innerHTML = `
+          <div style="overflow-x:auto; margin-top:4px;">
+            <table class="note-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Name</th>
+                  <th>Contact</th>
+                  <th>Amount</th>
+                  <th>Chit month</th>
+                  <th>${isAdmin ? "Actions" : ""}</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        `;
+
+        if (isAdmin) {
+          memberList
+            .querySelectorAll("[data-member-index]")
+            .forEach((btn) => {
+              btn.addEventListener("click", () => {
+                const idx = Number(btn.getAttribute("data-member-index"));
+                const action = btn.getAttribute("data-member-action");
+                if (!chit || Number.isNaN(idx)) return;
+                if (action === "edit") {
+                  const m = chit.members[idx];
+                  if (!m) return;
+                  document.getElementById("memberNameInput").value =
+                    m.name || "";
+                  document.getElementById("memberContactInput").value =
+                    m.contact || "";
+                  document.getElementById("memberAmountInput").value =
+                    m.amount || "";
+                  document.getElementById("memberMonthInput").value =
+                    m.month || "";
+                  editingMemberIndex = idx;
+                  if (addMemberBtn) addMemberBtn.textContent = "Save member";
+                } else if (action === "delete") {
+                  chit.members.splice(idx, 1);
+                  saveState();
+                  renderMembers(chit);
+                }
+              });
+            });
+        }
+      }
+
+      function setScreen(name) {
+        Object.values(screens).forEach((el) => el.classList.remove("active"));
+        if (screens[name]) screens[name].classList.add("active");
+
+        bottomButtons.forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.screen === name);
+        });
+
+        drawerItems.forEach((item) => {
+          item.classList.toggle("active", item.dataset.screen === name);
+        });
+      }
+
+      bottomButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          setScreen(btn.dataset.screen);
+        });
+      });
+
+      menuBtn.addEventListener("click", () => {
+        drawerBackdrop.style.display = "block";
+        requestAnimationFrame(() => drawer.classList.add("open"));
+      });
+
+      drawerBackdrop.addEventListener("click", (e) => {
+        if (e.target === drawerBackdrop) {
+          drawer.classList.remove("open");
+          setTimeout(() => {
+            drawerBackdrop.style.display = "none";
+          }, 200);
+        }
+      });
+
+      drawerItems.forEach((item) => {
+        item.addEventListener("click", () => {
+          setScreen(item.dataset.screen);
+          drawer.classList.remove("open");
+          setTimeout(() => {
+            drawerBackdrop.style.display = "none";
+          }, 200);
+        });
+      });
+
+      createForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (!isAdmin) {
+          alert("Only admin can create new chits. Please login in the Contact screen.");
+          return;
+        }
+        const chit = {
+          id: "chit-" + Date.now(),
+          name: document.getElementById("chitName").value.trim() || "New chit",
+          adminName: document.getElementById("adminName").value.trim(),
+          totalAmount: Number(
+            document.getElementById("totalAmount").value || 0
+          ),
+          currentAmount: 0,
+          chitNumber: 1,
+          totalIntervals: Number(
+            document.getElementById("intervals").value || 1
+          ),
+          frequency: document.getElementById("frequency").value,
+          startDate: document.getElementById("startDate").value,
+          endDate: document.getElementById("endDate").value,
+          firstChitDate: document.getElementById("firstChitDate").value,
+          commission: Number(
+            document.getElementById("commission").value || 0
+          ),
+          role: "ADMIN",
+          nextChitDate: document.getElementById("firstChitDate").value,
+        };
+        state.chits.push(chit);
+        saveState();
+        createForm.reset();
+        setScreen("home");
+      });
+
+      if (noteForm) {
+        noteForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          if (!isAdmin) {
+            alert("Only admin can add notes. Please login in the Admin panel.");
+            return;
+          }
+          const name = document.getElementById("noteName").value.trim();
+          const amount = document.getElementById("noteAmount").value.trim();
+          const date = document.getElementById("noteDate").value;
+          const extra = document.getElementById("noteExtra").value.trim();
+
+          if (!name || !amount) {
+            alert("Please enter member name and amount.");
+            return;
+          }
+
+          const amtNumber = Number(amount);
+          if (Number.isNaN(amtNumber) || amtNumber < 0) {
+            alert("Please enter a valid amount.");
+            return;
+          }
+
+          state.notes.unshift({
+            name,
+            amount: amtNumber,
+            date,
+            extra,
+            createdAt: new Date().toISOString(),
+          });
+          saveState();
+          noteForm.reset();
+        });
+      }
+
+      // Simple standard calculator (like OS calculator)
+      if (calcDisplay && calcHistory) {
+        let current = "0";
+        let previous = null;
+        let operator = null;
+        let justEvaluated = false;
+
+        function updateDisplay() {
+          calcDisplay.textContent = current;
+          if (previous !== null && operator) {
+            calcHistory.textContent = previous + " " + operator;
+          } else {
+            calcHistory.textContent = "";
+          }
+        }
+
+        function inputDigit(d) {
+          if (justEvaluated) {
+            current = d === "." ? "0." : d;
+            justEvaluated = false;
+            updateDisplay();
+            return;
+          }
+          if (d === ".") {
+            if (!current.includes(".")) current += ".";
+          } else {
+            current = current === "0" ? d : current + d;
+          }
+          updateDisplay();
+        }
+
+        function clearAll() {
+          current = "0";
+          previous = null;
+          operator = null;
+          justEvaluated = false;
+          updateDisplay();
+        }
+
+        function clearEntry() {
+          current = "0";
+          updateDisplay();
+        }
+
+        function backspace() {
+          if (justEvaluated) return;
+          if (current.length > 1) {
+            current = current.slice(0, -1);
+          } else {
+            current = "0";
+          }
+          updateDisplay();
+        }
+
+        function setOperator(opSymbol) {
+          // If there is already an operator and the user presses another,
+          // first evaluate the existing operation.
+          if (operator && !justEvaluated) {
+            evaluate();
+          }
+          // Store current value as first operand and remember the operator.
+          // Keep it on the main display (like OS calculator). When the user
+          // starts typing the next number, the display will switch to that.
+          previous = current;
+          operator = opSymbol;
+          justEvaluated = true;
+          updateDisplay();
+        }
+
+        function evaluate() {
+          if (previous === null || !operator) return;
+          const a = Number(previous);
+          const b = Number(current);
+          let result = a;
+          switch (operator) {
+            case "+":
+              result = a + b;
+              break;
+            case "−":
+              result = a - b;
+              break;
+            case "×":
+              result = a * b;
+              break;
+            case "÷":
+              result = b === 0 ? 0 : a / b;
+              break;
+          }
+          current = String(result);
+          previous = null;
+          operator = null;
+          justEvaluated = true;
+          updateDisplay();
+        }
+
+        function applyUnary(cmd) {
+          let x = Number(current);
+          switch (cmd) {
+            case "percent":
+              x = x / 100;
+              break;
+            case "inv":
+              x = x === 0 ? 0 : 1 / x;
+              break;
+            case "sqr":
+              x = x * x;
+              break;
+            case "sqrt":
+              x = x < 0 ? 0 : Math.sqrt(x);
+              break;
+            case "neg":
+              x = -x;
+              break;
+          }
+          current = String(x);
+          justEvaluated = false;
+          updateDisplay();
+        }
+
+        document
+          .querySelectorAll(".calc-btn")
+          .forEach((btn) =>
+            btn.addEventListener("click", () => {
+              const num = btn.getAttribute("data-num");
+              const cmd = btn.getAttribute("data-cmd");
+              if (num !== null) {
+                inputDigit(num);
+              } else if (cmd) {
+                switch (cmd) {
+                  case "c":
+                    clearAll();
+                    break;
+                  case "ce":
+                    clearEntry();
+                    break;
+                  case "back":
+                    backspace();
+                    break;
+                  case "add":
+                    setOperator("+");
+                    break;
+                  case "sub":
+                    setOperator("−");
+                    break;
+                  case "mul":
+                    setOperator("×");
+                    break;
+                  case "div":
+                    setOperator("÷");
+                    break;
+                  case "eq":
+                    evaluate();
+                    break;
+                  case "percent":
+                  case "inv":
+                  case "sqr":
+                  case "sqrt":
+                  case "neg":
+                    applyUnary(cmd);
+                    break;
+                }
+              }
+            })
+          );
+
+        updateDisplay();
+      }
+
+      // Chit fund helper calculator
+      if (chitCalcForm && chitCalcResult) {
+        chitCalcForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const total = Number(
+            document.getElementById("chitTotal").value || 0
+          );
+          const months = Number(
+            document.getElementById("chitMonths").value || 0
+          );
+          const discount = Number(
+            document.getElementById("chitDiscount").value || 0
+          );
+          const commissionPerMonth = Number(
+            document.getElementById("chitCommission").value || 0
+          );
+
+          if (!total || !months) {
+            chitCalcResult.textContent =
+              "Please enter a valid total amount and months.";
+            return;
+          }
+
+          const basePerMonth = total / months;
+          const netTotal = total - discount;
+          const netPerMonth = netTotal / months;
+          const finalPerMonth = netPerMonth + commissionPerMonth;
+
+          chitCalcResult.innerHTML = `
+            <div>
+              <div>Total chit amount: <strong>₹${total.toLocaleString(
+                "en-IN"
+              )}</strong></div>
+              <div>Total months: <strong>${months}</strong></div>
+              <div style="margin-top:4px;">Monthly amount (before auction): <strong>₹${basePerMonth.toLocaleString(
+                "en-IN",
+                { maximumFractionDigits: 2 }
+              )}</strong></div>
+              <div>Net monthly amount${
+                discount ? " (after auction amount)" : ""
+              }: <strong>₹${netPerMonth.toLocaleString("en-IN", {
+            maximumFractionDigits: 2,
+          })}</strong></div>
+              <div>Final monthly amount with commission${
+                commissionPerMonth ? "" : " (no commission entered)"
+              }: <strong>₹${finalPerMonth.toLocaleString("en-IN", {
+            maximumFractionDigits: 2,
+          })}</strong></div>
+            </div>
+          `;
+        });
+      }
+
+      // Add member inside Manage chit (uses current chit id)
+      if (addMemberBtn) {
+        addMemberBtn.addEventListener("click", () => {
+          if (!isAdmin) {
+            alert("Only admin can add or edit members.");
+            return;
+          }
+          const id = manageIdInput.value;
+          const chit = state.chits.find((c) => c.id === id);
+          if (!chit) return;
+
+          const name = document.getElementById("memberNameInput").value.trim();
+          const contact = document
+            .getElementById("memberContactInput")
+            .value.trim();
+          const amountValue = document
+            .getElementById("memberAmountInput")
+            .value.trim();
+          const monthValue = document
+            .getElementById("memberMonthInput")
+            .value.trim();
+
+          if (!name || !amountValue) {
+            alert("Please enter member name and chit taken amount.");
+            return;
+          }
+
+          const amount = Number(amountValue);
+          if (Number.isNaN(amount) || amount < 0) {
+            alert("Please enter a valid amount.");
+            return;
+          }
+
+          if (!Array.isArray(chit.members)) {
+            chit.members = [];
+          }
+          if (
+            editingMemberIndex !== null &&
+            editingMemberIndex >= 0 &&
+            editingMemberIndex < chit.members.length
+          ) {
+            chit.members[editingMemberIndex] = {
+              ...chit.members[editingMemberIndex],
+              name,
+              contact,
+              amount,
+              month: monthValue,
+            };
+          } else {
+            chit.members.push({
+              name,
+              contact,
+              amount,
+              month: monthValue,
+              createdAt: new Date().toISOString(),
+            });
+          }
+
+          // Clear member fields
+          document.getElementById("memberNameInput").value = "";
+          document.getElementById("memberContactInput").value = "";
+          document.getElementById("memberAmountInput").value = "";
+          document.getElementById("memberMonthInput").value = "";
+          editingMemberIndex = null;
+          if (addMemberBtn) addMemberBtn.textContent = "Add member";
+
+          saveState();
+          renderMembers(chit);
+        });
+      }
+
+      function openManage(id) {
+        const chit = state.chits.find((c) => c.id === id);
+        if (!chit) return;
+        manageIdInput.value = chit.id;
+        manageTitle.textContent = "Manage – " + chit.name;
+        manageCurrentAmount.value = chit.currentAmount || "";
+        manageNumber.value = chit.chitNumber || "";
+        manageNextDate.value = chit.nextChitDate || "";
+        manageBackdrop.style.display = "flex";
+        renderMembers(chit);
+      }
+
+      function closeManage() {
+        manageBackdrop.style.display = "none";
+      }
+
+      closeManageBtn.addEventListener("click", closeManage);
+      manageBackdrop.addEventListener("click", (e) => {
+        if (e.target === manageBackdrop) closeManage();
+      });
+
+      manageForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const id = manageIdInput.value;
+        const chit = state.chits.find((c) => c.id === id);
+        if (!chit) return;
+        chit.currentAmount = Number(manageCurrentAmount.value || 0);
+        chit.chitNumber = Number(manageNumber.value || 1);
+        chit.nextChitDate = manageNextDate.value;
+        saveState();
+        closeManage();
+      });
+
+      deleteChitBtn.addEventListener("click", () => {
+        if (!isAdmin) {
+          alert("Only admin can delete chits. Please login in the Contact screen.");
+          return;
+        }
+        const id = manageIdInput.value;
+        const idx = state.chits.findIndex((c) => c.id === id);
+        if (idx === -1) return;
+        const [removed] = state.chits.splice(idx, 1);
+        state.deleted.push(removed);
+        saveState();
+        closeManage();
+      });
+
+      // Admin auth handlers
+      const adminLoginBtn2 = document.getElementById("adminLoginBtn2");
+      const adminLogoutBtn2 = document.getElementById("adminLogoutBtn2");
+
+      function updateAdminUI() {
+        const loginBtn2 = document.getElementById("adminLoginBtn2");
+        const logoutBtn2 = document.getElementById("adminLogoutBtn2");
+        const statusText = document.getElementById("adminStatusText");
+        if (!loginBtn2 || !logoutBtn2 || !statusText) return;
+
+        if (isAdmin) {
+          loginBtn2.style.display = "none";
+          logoutBtn2.style.display = "inline-block";
+            statusText.innerHTML =
+            'Logged in as <strong>admin</strong>. You can create, delete and restore chits on this device.';
+          if (announceInput && typeof state.announcement === "string") {
+            announceInput.value = state.announcement;
+          }
+        } else {
+          loginBtn2.style.display = "inline-block";
+          logoutBtn2.style.display = "none";
+          statusText.innerHTML =
+            "Not logged in. Only admin can create, delete and restore chits.";
+        }
+      }
+
+      if (adminLoginBtn2 && adminLogoutBtn2) {
+        adminLoginBtn2.addEventListener("click", () => {
+          const idEl = document.getElementById("adminIdInput");
+          const passEl = document.getElementById("adminPasswordInput");
+          const id = idEl ? idEl.value.trim() : "";
+          const password = passEl ? passEl.value.trim() : "";
+          if (id === state.adminId && password === state.adminPassword) {
+            isAdmin = true;
+            updateAdminUI();
+            alert("Admin login successful.");
+          } else {
+            alert("Wrong admin ID or password.");
+          }
+        });
+
+        adminLogoutBtn2.addEventListener("click", () => {
+          isAdmin = false;
+          updateAdminUI();
+        });
+      }
+
+      // Save announcement (admin only)
+      if (announceSaveBtn && announceInput) {
+        announceSaveBtn.addEventListener("click", () => {
+          if (!isAdmin) {
+            alert("Only admin can change the announcement.");
+            return;
+          }
+          const text = announceInput.value.trim() || "WELCOME TO LUCKY CHITS";
+          state.announcement = text;
+          saveState();
+          if (announceTextEl) announceTextEl.textContent = text;
+          alert("Announcement updated.");
+        });
+      }
+
+      // Change admin credentials (admin only)
+      if (adminCredsSaveBtn) {
+        adminCredsSaveBtn.addEventListener("click", () => {
+          if (!isAdmin) {
+            alert("Only admin can change the admin login.");
+            return;
+          }
+          const idInput = document.getElementById("newAdminId");
+          const passInput = document.getElementById("newAdminPassword");
+          const newId = idInput ? idInput.value.trim() : "";
+          const newPass = passInput ? passInput.value.trim() : "";
+          if (!newId || !newPass) {
+            alert("Please enter both new admin ID and password.");
+            return;
+          }
+          state.adminId = newId;
+          state.adminPassword = newPass;
+          saveState();
+          alert("Admin login updated. Use the new ID and password next time.");
+          if (idInput) idInput.value = "";
+          if (passInput) passInput.value = "";
+        });
+      }
+
+      loadState();
+      renderAll();
+      updateAdminUI();
+    </script>
+  </body>
+</html>
